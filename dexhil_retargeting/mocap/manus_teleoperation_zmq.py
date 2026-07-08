@@ -5,10 +5,10 @@ import zmq
 import time
 import argparse
 import json
-from geort.env.hand import HandKinematicModel
+from dexhil_retargeting.env.hand import HandKinematicModel
 from loop_rate_limiters import RateLimiter
 from pyzlg_dexhand import RightDexHand, ControlMode
-from geort import get_config, load_model
+from dexhil_retargeting import get_config, load_model
 
 DEBUG_PRINT = True
 

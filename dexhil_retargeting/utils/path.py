@@ -7,8 +7,7 @@
 import os
 from pathlib import Path
 
-# GeoRT Package Path Helper.
-# No more pain configuring paths!
+# Project path helpers.
 def get_package_root():
     current_dir = Path(os.path.dirname(os.path.realpath(__file__)))
     return (current_dir / ".." / "..").resolve()
@@ -40,4 +39,3 @@ def get_human_data(name):
 if __name__ == '__main__':
     print(get_package_root())
     print(get_human_data_output_path("human"))
-

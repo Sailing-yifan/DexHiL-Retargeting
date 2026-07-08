@@ -12,7 +12,7 @@ from mediapipe.tasks import python
 from mediapipe.tasks.python import vision
 import pyrealsense2 as rs
 import cv2
-from geort.mocap.camera.realsense import RealSenseCamera
+from dexhil_retargeting.mocap.camera.realsense import RealSenseCamera
 
 class MediaPipeHandProcessor:
     def __init__(self):
@@ -224,15 +224,15 @@ if __name__ == '__main__':
 
     # Usage:
     # Step 1. Execute this script. 
-    #         $ python ./geort/mocap/mediapipe_mocap.py --name [YOUR_DATASET_NAME]
+    #         $ python ./dexhil_retargeting/mocap/mediapipe_mocap.py --name [YOUR_DATASET_NAME]
     # Step 2. Set the window focus on the pop-up camera view.
     # Step 3. Press "s" to start recording, "e" to pause recording, and "q" to finish.
     #         Hint: move your hand to the center of camera view and press "s" to start.
     #               you will see the terminal start to print current status.
-    # Step 4. Now you can train your GeoRT model with your collected [YOUR_DATASET_NAME] data.
+    # Step 4. Train DexHiL-Retargeting with your collected [YOUR_DATASET_NAME] data.
     
     import argparse
-    import geort
+    import dexhil_retargeting
     
 
     parser = argparse.ArgumentParser()
@@ -258,5 +258,5 @@ if __name__ == '__main__':
             break 
 
     # Save!
-    save_path = geort.save_human_data(np.array(all_results), args.name)
+    save_path = dexhil_retargeting.save_human_data(np.array(all_results), args.name)
     print("Data saved to", save_path)

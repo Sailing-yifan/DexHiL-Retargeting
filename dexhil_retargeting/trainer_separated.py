@@ -10,13 +10,13 @@ import torch
 import torch.optim as optim
 import torch.nn as nn
 import torch.nn.functional as F
-from geort.utils.path import get_human_data
-from geort.utils.config_utils import get_config, save_json
-from geort.model import FKModel, IKModel, GroupIKModel
-from geort.env.hand import HandKinematicModel
-from geort.loss import chamfer_distance
-from geort.formatter import HandFormatter
-from geort.dataset import RobotKinematicsDataset, HumanTipRootDataset
+from dexhil_retargeting.utils.path import get_human_data
+from dexhil_retargeting.utils.config_utils import get_config, save_json
+from dexhil_retargeting.model import FKModel, IKModel, GroupIKModel
+from dexhil_retargeting.env.hand import HandKinematicModel
+from dexhil_retargeting.loss import chamfer_distance
+from dexhil_retargeting.formatter import HandFormatter
+from dexhil_retargeting.dataset import RobotKinematicsDataset, HumanTipRootDataset
 from datetime import datetime
 from tqdm import tqdm
 import os
@@ -126,7 +126,7 @@ class KinematicRetargetingLoss(nn.Module):
         # print(f"Loss: {loss.item()}")
         return loss
 
-class GeoRTTrainer:
+class DexHiLTrainer:
     def __init__(self, config):
         self.config = config
         self.hand = HandKinematicModel.build_from_config(self.config)
@@ -713,7 +713,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
 
     config = get_config(args.hand)
-    trainer = GeoRTTrainer(config)
+    trainer = DexHiLTrainer(config)
 
     human_data_path = get_human_data(args.human_data)
     print("Training with human data:", human_data_path.as_posix())

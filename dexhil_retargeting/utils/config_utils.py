@@ -5,7 +5,7 @@
 # LICENSE file in the root directory of this source tree.
 
 import json 
-from geort.utils.path import get_package_root
+from dexhil_retargeting.utils.path import get_package_root
 from pathlib import Path 
 import os 
 import numpy as np 
@@ -37,7 +37,7 @@ def load_json(filename):
 
 
 def get_config(config_name):
-    config_root = Path(get_package_root())  / "geort" / "config"
+    config_root = Path(get_package_root())  / "dexhil_retargeting" / "config"
     all_configs = os.listdir(config_root)
     
     for config in all_configs:

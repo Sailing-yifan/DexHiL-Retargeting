@@ -9,7 +9,7 @@ allegro_hand_config = {
     "urdf_path": "./assets/allegro_right/allegro_hand_right.urdf",
 
     # The name of baselink in urdf.
-    # In GeoRT, we represent keypoint position in the base_link frame.
+    # DexHiL-Retargeting represents keypoint positions in the base_link frame.
     # Todo: 
     # 1. Fill in the hand base_link name specified by your urdf. 
     # 2. Please refer to the doc (or below) for the base link orientation convention.
@@ -20,7 +20,7 @@ allegro_hand_config = {
     "base_link": "base_link",
 
     # To be completed by user.
-    # Important: The GeoRT will return joint position in this order!
+    # Important: the retargeting model returns joint positions in this order.
     # Todo: 
     # 1. Fill in the hand joint names specified by your URDF.
     # Recommendation: For convenience, specify this according to your robot controller API format.

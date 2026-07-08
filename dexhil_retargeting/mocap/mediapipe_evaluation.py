@@ -4,9 +4,9 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
-from geort.mocap.mediapipe_mocap import MediaPipeMocap
-from geort.env.hand import HandKinematicModel
-from geort import load_model, get_config
+from dexhil_retargeting.mocap.mediapipe_mocap import MediaPipeMocap
+from dexhil_retargeting.env.hand import HandKinematicModel
+from dexhil_retargeting import load_model, get_config
 import argparse
 
 def main():
@@ -16,7 +16,7 @@ def main():
 
     args = parser.parse_args()
 
-    # GeoRT Model.
+    # DexHiL Retargeting model.
     model = load_model(args.ckpt_tag)
     
     # Motion Capture.
