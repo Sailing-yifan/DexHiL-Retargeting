@@ -1,0 +1,99 @@
+{
+    "README!!": "Please see config/template.py for instructions. You can remove this in your config json",
+    
+    "name": "dexhand_left", 
+    "urdf_path": "./assets/dexhand_left/dexhand_left.urdf",
+
+    "base_link": "left_hand_base",
+
+    "joint_order": [
+        "l_f_joint1_1", "l_f_joint1_2", "l_f_joint1_3", "l_f_joint1_4",
+        "l_f_joint2_1", "l_f_joint2_2", "l_f_joint2_3", "l_f_joint2_4",
+        "l_f_joint3_1", "l_f_joint3_2", "l_f_joint3_3", "l_f_joint3_4",
+        "l_f_joint4_1", "l_f_joint4_2", "l_f_joint4_3", "l_f_joint4_4",
+        "l_f_joint5_1", "l_f_joint5_2", "l_f_joint5_3", "l_f_joint5_4"
+    ],
+
+    "mimic": [
+        {"child": "l_f_joint1_4", "parent": "l_f_joint1_3", "mult": 1.0, "offset": 0.0},
+        {"child": "l_f_joint2_4", "parent": "l_f_joint2_3", "mult": 1.0, "offset": 0.0},
+        {"child": "l_f_joint3_4", "parent": "l_f_joint3_3", "mult": 1.0, "offset": 0.0},
+        {"child": "l_f_joint4_4", "parent": "l_f_joint4_3", "mult": 1.0, "offset": 0.0},
+        {"child": "l_f_joint5_4", "parent": "l_f_joint5_3", "mult": 1.0, "offset": 0.0},
+        {"child": "l_f_joint4_1", "parent": "l_f_joint2_1", "mult": 1.0, "offset": 0.0},
+        {"child": "l_f_joint5_1", "parent": "l_f_joint2_1", "mult": 2.0, "offset": 0.0}
+    ],
+
+    "fingertip_link": [
+        {
+            "name": "thumb",
+            "link": "l_f_link1_tip",
+            "joint": ["l_f_joint1_1", "l_f_joint1_2", "l_f_joint1_3", "l_f_joint1_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 4
+        },
+
+        {
+            "name": "index",
+            "link": "l_f_link2_tip",
+            "joint": ["l_f_joint2_1", "l_f_joint2_2", "l_f_joint2_3", "l_f_joint2_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 9
+        },
+
+        {
+            "name": "middle",
+            "link": "l_f_link3_tip",
+            "joint": ["l_f_joint3_1", "l_f_joint3_2", "l_f_joint3_3", "l_f_joint3_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 14
+        }, 
+        
+        {
+            "name": "ring",
+            "link": "l_f_link4_tip",
+            "joint": ["l_f_joint4_1", "l_f_joint4_2", "l_f_joint4_3", "l_f_joint4_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 19
+        }, 
+        
+        {
+            "name": "little",
+            "link": "l_f_link5_tip",
+            "joint": ["l_f_joint5_1", "l_f_joint5_2", "l_f_joint5_3", "l_f_joint5_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 24
+        }
+    ],
+
+    "fingerroot_link": [
+        {
+            "name": "index_root",
+            "link": "l_f_link2_1",
+            "joint": ["l_f_joint2_1", "l_f_joint2_2", "l_f_joint2_3", "l_f_joint2_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 6
+        },
+        {
+            "name": "middle_root",
+            "link": "l_f_link3_1",
+            "joint": ["l_f_joint3_1", "l_f_joint3_2", "l_f_joint3_3", "l_f_joint3_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 11
+        },
+        {
+            "name": "ring_root",
+            "link": "l_f_link4_1",
+            "joint": ["l_f_joint4_1", "l_f_joint4_2", "l_f_joint4_3", "l_f_joint4_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 16
+        },
+        {
+            "name": "little_root",
+            "link": "l_f_link5_1",
+            "joint": ["l_f_joint5_1", "l_f_joint5_2", "l_f_joint5_3", "l_f_joint5_4"],
+            "center_offset": [0.0, 0.0, 0.0],
+            "human_hand_id": 21
+        }
+    ]
+}
