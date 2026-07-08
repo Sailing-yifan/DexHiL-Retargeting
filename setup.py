@@ -7,10 +7,14 @@
 from setuptools import setup, find_packages
 
 setup(
-    name='geort',
+    name='dexhil-retargeting',
     version='0.1',
     packages=find_packages(),
     install_requires=[
-        # your dependencies here
+        "numpy",
+        "torch",
+        "trimesh",
+        "open3d",
+        "sapien",
     ],
 )

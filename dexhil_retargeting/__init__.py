@@ -7,9 +7,9 @@
 import os 
 import numpy as np
 from pathlib import Path 
-from geort.utils.path import get_package_root, get_human_data_output_path
-from geort.utils.config_utils import get_config
-from geort.export import load_model
+from dexhil_retargeting.utils.path import get_package_root, get_human_data_output_path
+from dexhil_retargeting.utils.config_utils import get_config
+from dexhil_retargeting.export import load_model
 
 def save_human_data(human_data, tag):
     save_path = get_human_data_output_path(tag)

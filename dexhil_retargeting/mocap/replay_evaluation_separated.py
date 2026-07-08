@@ -1,6 +1,6 @@
-from geort.mocap.replay_mocap import ReplayMocap
-from geort.env.hand import HandKinematicModel
-from geort import get_config, load_model
+from dexhil_retargeting.mocap.replay_mocap import ReplayMocap
+from dexhil_retargeting.env.hand import HandKinematicModel
+from dexhil_retargeting import get_config, load_model
 import argparse
 import time
 

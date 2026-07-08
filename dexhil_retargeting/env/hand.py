@@ -12,8 +12,8 @@ import torch
 import torch.optim as optim
 import torch.nn as nn
 import torch.nn.functional as F
-from geort.utils.config_utils import get_config, save_json
-from geort.utils.hand_utils import get_entity_by_name, get_active_joints, get_active_joint_indices
+from dexhil_retargeting.utils.config_utils import get_config, save_json
+from dexhil_retargeting.utils.hand_utils import get_entity_by_name, get_active_joints, get_active_joint_indices
 from datetime import datetime
 from tqdm import tqdm
 

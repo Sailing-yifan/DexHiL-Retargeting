@@ -10,16 +10,16 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from geort.model import GroupIKModel, IKModel
-from geort.utils.config_utils import (
+from dexhil_retargeting.model import GroupIKModel, IKModel
+from dexhil_retargeting.utils.config_utils import (
     load_json,
     parse_config_joint_limit,
     parse_config_keypoint_info,
 )
-from geort.utils.path import get_checkpoint_root
+from dexhil_retargeting.utils.path import get_checkpoint_root
 
 
-class GeoRTRetargetingModel:
+class DexHiLRetargetingModel:
     """
     Runtime wrapper for both checkpoint formats:
       - single IK checkpoints: last.pth / epoch_N.pth
@@ -188,7 +188,7 @@ def _select_checkpoint_dir(checkpoint_root, tag):
 
 def load_model(tag="", epoch=0, verbose=False):
     """
-    Load a GeoRT checkpoint by tag.
+    Load a DexHiL-Retargeting checkpoint by tag.
 
     The loader auto-detects whether the checkpoint uses a single IK model or
     the separated other-fingers/thumb format.
@@ -210,7 +210,7 @@ def load_model(tag="", epoch=0, verbose=False):
         raise FileNotFoundError(f"Missing config: {config_path}")
 
     if other_path.exists() and thumb_path.exists():
-        return GeoRTRetargetingModel(
+        return DexHiLRetargetingModel(
             config_path=config_path,
             other_model_path=other_path,
             thumb_model_path=thumb_path,
@@ -218,7 +218,7 @@ def load_model(tag="", epoch=0, verbose=False):
         )
 
     if single_path.exists():
-        return GeoRTRetargetingModel(
+        return DexHiLRetargetingModel(
             config_path=config_path,
             model_path=single_path,
             verbose=verbose,

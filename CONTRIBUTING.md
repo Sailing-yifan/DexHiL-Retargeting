@@ -1,39 +1,19 @@
-# Contributing to GeoRT
-We want to make contributing to this project as easy and transparent as
-possible.
+# Contributing to DexHiL-Retargeting
 
-## Our Development Process
-... (in particular how this is synced with internal changes to the project)
+Thanks for your interest in improving DexHiL-Retargeting.
 
-## Pull Requests
-We actively welcome your pull requests.
+This repository is a research fork of GeoRT. Please keep attribution intact
+when editing files derived from the original project, and keep new
+contributions compatible with the repository license.
 
-1. Fork the repo and create your branch from `main`.
-2. If you've added code that should be tested, add tests.
-3. If you've changed APIs, update the documentation.
-4. Ensure the test suite passes.
-5. Make sure your code lints.
-6. If you haven't already, complete the Contributor License Agreement ("CLA").
+## Guidelines
 
-## Contributor License Agreement ("CLA")
-In order to accept your pull request, we need you to submit a CLA. You only need
-to do this once to work on any of Meta's open source projects.
+- Keep training artifacts, checkpoints, generated datasets, and local build
+  outputs out of Git.
+- Prefer configurable hand descriptions over hard-coded robot-specific logic.
+- Preserve support for both single-stage and separated two-stage checkpoints.
+- Add concise documentation when adding a new hand, mocap source, or deployment
+  path.
 
-Complete your CLA here: <https://code.facebook.com/cla>
-
-## Issues
-We use GitHub issues to track public bugs. Please ensure your description is
-clear and has sufficient instructions to be able to reproduce the issue.
-
-Meta has a [bounty program](https://bugbounty.meta.com/) for the safe
-disclosure of security bugs. In those cases, please go through the process
-outlined on that page and do not file a public issue.
-
-## Coding Style  
-* 2 spaces for indentation rather than tabs
-* 80 character line length
-* ...
-
-## License
-By contributing to GeoRT, you agree that your contributions will be licensed
-under the LICENSE file in the root directory of this source tree.
+By contributing, you agree that your contributions are licensed under the same
+license as this repository unless explicitly stated otherwise.

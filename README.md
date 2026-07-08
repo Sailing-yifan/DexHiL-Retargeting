@@ -1,202 +1,136 @@
-# DexHiL Retargeting
+# DexHiL-Retargeting
 
-[![CC BY-NC 4.0 License](https://licensebuttons.net/l/by-nc/4.0/88x31.png)](https://creativecommons.org/licenses/by-nc/4.0/)
+DexHiL-Retargeting is a dexterous-hand retargeting toolkit adapted from the
+GeoRT codebase. GeoRT provides the original geometric retargeting method; this
+repository keeps that attribution and documents the changes we made for
+underactuated DexHand-style hands and thumb-aware two-stage training.
 
-This repository is a research fork of GeoRT, the codebase for "Geometric Retargeting: A Principled, Ultrafast Neural Hand Retargeting Algorithm".
+## Our Contributions
 
-## What Changed From GeoRT
+The main changes in this repository are:
 
-- Underactuated hand support through `mimic` joint rules. The trainer learns only independent joints and expands coupled joints before FK and deployment.
-- Additional DexHand left/right configurations and assets, with fingertip and finger-root keypoints for five-finger hands.
-- A separated two-stage trainer: train index/middle/ring/little fingers first, then freeze them and train the thumb.
-- A unified runtime loader. `geort.load_model(...)` now supports both original single-IK checkpoints and separated `ik_other` + `ik_thumb` checkpoints.
+- Underactuated hand support through configurable `mimic` joint rules.
+- DexHand left/right URDF assets and configuration files.
+- Finger-root keypoints for non-thumb fingers, used by the separated trainer.
+- A two-stage trainer:
+  1. train index, middle, ring, and little fingers;
+  2. freeze those fingers and train the thumb.
+- A unified runtime loader that supports both single-IK checkpoints and
+  separated `ik_other` + `ik_thumb` checkpoints.
+- Cleaned deployment examples for replay and Manus/ZMQ teleoperation.
 
-![Demo GIF](./images/demo.gif)
+## Attribution
+
+This repository is derived from
+[GeoRT](https://github.com/facebookresearch/GeoRT), the implementation of
+"Geometric Retargeting: A Principled, Ultrafast Neural Hand Retargeting
+Algorithm". The original GeoRT work is credited to UC Berkeley and Meta
+Platforms, Inc. and affiliates. We thank the original authors for releasing the
+code and keep the original copyright headers in derived source files.
+
+## License
+
+Because this repository contains code adapted from GeoRT, it keeps the original
+CC BY-NC 4.0 license requirements. See [LICENSE](./LICENSE) and
+[NOTICE](./NOTICE.md). In short, the license permits sharing and adaptation, but
+requires credit to the original creators and does not allow commercial use.
+
 ## Installation
-If you have already got a conda environment with torch, you just need these packages
-```
+
+If you already have a Python environment with PyTorch installed:
+
+```bash
 pip install trimesh open3d sapien zmq
 pip install -e .
 ```
 
-Otherwise, we recommend using a virtual environment to install the required packages. To install the required packages, run the following command:
-```
-conda create --name geort python=3.8
+Or create a fresh environment:
+
+```bash
+conda create --name dexhil_retargeting python=3.8
+conda activate dexhil_retargeting
 pip install -r requirements.txt
 pip install -e .
 ```
-## Quick Overview
-Upon completion, you will be able to train GeoRT and deploy the checkpoint in a clean and straightforward way.
-### Training (1-2min):
-```
-python ./geort/trainer.py -hand allegro_right -human_data human_alex -ckpt_tag geort_1
-```
-### Separated DexHand Training:
-```
-python ./geort/trainer_separated.py -hand dexhand_right -human_data huina -ckpt_tag dexhand_sep --other_epoch 500 --thumb_epoch 500
-```
-### Deploy in code
-```
-import geort
-model = geort.load_model('geort_1')
-mocap = ...
-qpos = model.forward(mocap.get())
-```
-But before this, we need to complete some one-time system setup steps outlined below.
 
-**Useful Links**: [Notes and Troubleshooting](#notes-and-troubleshooting)
-## Getting Started
-We use the native Allegro Hand as an example.
+## Project Layout
 
-### Step 1: Import your robot hand (one-time setup).
-Note: For the Allegro Hand, you can actually skip this step. However, please follow it if you want to import a customized robot hand.
-
-We just need to complete a quick setup process outlined below:
-
-1. Place your robot hand URDF file in the ``assets`` folder. (We have included the Allegro example there.)
-2. Create a config file named ``your_robot_name.json`` in the ``geort/config`` directory. Below is an example for the Allegro hand. For brevity, the details are omitted here, but you can refer to the [this](./geort/config/allegro_right.json) for full information. For setup instructions, please read [this](./geort/config/template.py).
-
-```
-{
-    "name": "allegro_right",
-    "urdf_path": "./assets/allegro_right/allegro_hand_description_right.urdf",
-    "base_link": "base_link",
-    "joint_order": [
-        "joint_0.0", "joint_1.0", "joint_2.0", "joint_3.0",
-        "joint_4.0", "joint_5.0", "joint_6.0", "joint_7.0",
-        "joint_8.0", "joint_9.0", "joint_10.0", "joint_11.0",
-        "joint_12.0", "joint_13.0", "joint_14.0", "joint_15.0"
-    ],
-    "fingertip_link": [
-        {
-            "name": "index",
-            "link": "link_4.0_tip",
-            "joint": ["joint_0.0", "joint_1.0", "joint_2.0", "joint_3.0"],
-            "center_offset": [0.0, 0.0, 0.0],
-            "human_hand_id": 8,
-        },
-        ...
-    ]
-}
-
-```
-Now, you can run this command to visualize your hand.
-```
-python geort/env/hand.py --hand [YOUR_HAND_CONFIG_NAME]
-```
-such as
-```
-python geort/env/hand.py --hand allegro_right
-```
-<span style="color:red"> If there is any segmentation error, please simplify the collision meshes or just remove all the `<collision>` fields in your URDF. </span> See the [Notes and Troubleshooting](#notes-and-troubleshooting) section.
-
-### Step 2: Collect human hand mocap data.
-Now we need to collect some human hand data for training the retargeting model. We put an example human recording dataset in data folder. You can add your own data to that folder and here is a template python script to do this.
-
-```
-import geort
-import time
-
-# Dataset Name
-data_output_name = "human" # TODO(): Specify a name for this (e.g. your name)
-
-# Your data collection loop.
-mocap = YourAwesomeMocap() # TODO(): your mocap system.
-                           # Define a mocap.get() method.
-                           # Apologies, you still have to do this...
-
-data = []
-
-for step in range(5000):       # collect 5000 data points.
-    hand_keypoint = mocap.get() # mocap.get() return [N, 3] numpy array.
-    data.append(hand_keypoint)
-
-    time.sleep(0.01)            # take a short break.
-
-# finish data collection.
-geort.save_human_data(data, data_output_name)
-```
-Use ``geort.save_human_data`` API -- this can simplify your effort in specifying the path. This dataset can be reloaded later using **data_output_name**.
-
-During the data collection process, try to 1. fully stretch each finger and explore its fingertip moving range and 2. perform pinch grasps. Ensure that your fingers feel natural and comfortable—since during teleoperation deployment, you will use these recorded gestures to control the robot! Please avoid any unnatural or strained movements.
-
-We understand that most users likely have their own mocap systems. However, for demonstration purposes, we provide a simple mocap solution based on MediaPipe. Please note, this is intended only for demo use and not for deployment; we will explain this in more detail later.
-
-```
-python ./geort/mocap/mediapipe_mocap.py --name human
-```
-to generate a dataset named ``human``. Refered to the file for instructions. When you see the pop-up window, press ``s`` to start recording and ``q`` to finish.
-
-**Note:** Please ensure that the hand frame orientation is consistent between your motion capture system and the hand URDF (but fortunately the origin does not require any alignment and you can just set it to palm center). In our provided mocap example, we support the **right** hand using the following convention:+Y axis: from the palm center to the thumb. +Z axis: from the palm center to the middle fingertip. +X axis: palm normal (pointing out of the palm).
-
-### Step 3: Train the Model
-Assuming you have placed ``your_robot_name.json`` in the ``geort/config`` folder as described in Step 1, and set ``data_output_name`` to ``human`` in Step 2, run the following command. TAG is the checkpoint id to use in later deployment.
-
-```
-python ./geort/trainer.py -hand your_robot_name -human_data human -ckpt_tag TAG
+```text
+dexhil_retargeting/
+  config/                 Robot hand configs
+  env/                    Hand kinematic model and viewer
+  mocap/                  Replay, MediaPipe, and Manus examples
+  trainer.py              Single-stage trainer
+  trainer_separated.py    Two-stage non-thumb/thumb trainer
+  export.py               Runtime checkpoint loader
+assets/
+  allegro_left/
+  allegro_right/
+  dexhand_left/
+  dexhand_right/
 ```
 
-For underactuated hands, add `mimic` rules to the hand config and use the separated trainer when thumb behavior needs to be optimized after the other fingers:
+Generated data, checkpoints, and local build outputs are intentionally ignored
+by Git.
 
+## Training
+
+Single-stage training:
+
+```bash
+python ./dexhil_retargeting/trainer.py \
+  -hand allegro_right \
+  -human_data human_alex \
+  -ckpt_tag dexhil_allegro
 ```
-python ./geort/trainer_separated.py -hand your_robot_name -human_data human -ckpt_tag TAG
+
+Two-stage DexHand training:
+
+```bash
+python ./dexhil_retargeting/trainer_separated.py \
+  -hand dexhand_right \
+  -human_data YOUR_DATASET \
+  -ckpt_tag dexhand_sep \
+  --other_epoch 500 \
+  --thumb_epoch 500
 ```
 
-Let it train for about 30–50 epochs (approximately 1–2 minutes). You can press Ctrl+C to stop early if you wish.
+For underactuated hands, add a `mimic` section to the hand config. The trainer
+learns only independent joints, then expands coupled joints before neural FK and
+deployment.
 
-If this is the first time you’re training for a new hand, an additional 5 minutes will be needed to train the neural FK model — this only happens once.
-In the command above,
+## Deployment
 
-For demo purpose, we have put ``human_alex.npy`` data in the ``data`` folder. For adapting it to a right Allegro hand, just run
+```python
+import dexhil_retargeting as dexhil
 
+model = dexhil.load_model("dexhand_sep")
+qpos = model.forward(hand_keypoints)
 ```
-python ./geort/trainer.py -hand allegro_right -human_data human_alex -ckpt_tag geort_1
+
+Replay visualization:
+
+```bash
+python ./dexhil_retargeting/mocap/replay_evaluation.py \
+  -hand dexhand_right \
+  -ckpt_tag dexhand_sep \
+  -data YOUR_DATASET
 ```
-This will generate a checkpoint named ``geort_1``. Later you can call ``model = geort.load_model('geort_1')`` to use it in your code.
 
-### Step 4: Deploy!
-Ok, now we are all set. Use the following code to import and deploy the trained model.
+Separated checkpoints are loaded with the same `load_model` API. The loader
+automatically detects whether a checkpoint directory contains `last.pth` or
+`ik_other_last.pth` + `ik_thumb_last.pth`.
 
+## Adding a New Hand
+
+1. Put the URDF and meshes under `assets/YOUR_HAND_NAME/`.
+2. Add `dexhil_retargeting/config/YOUR_HAND_NAME.json`.
+3. Define `joint_order`, `fingertip_link`, and optional `mimic` rules.
+4. For two-stage training, also define `fingerroot_link` for the non-thumb
+   fingers.
+
+You can visualize a hand config with:
+
+```bash
+python ./dexhil_retargeting/env/hand.py --hand YOUR_HAND_NAME
 ```
-import geort
-
-checkpoint_tag = 'geort_1'          # TODO: your checkpoint name, assume it is 'TAG'
-model = geort.load_model(checkpoint_tag, epoch=50)  # set epoch=-1 to use the last model.
-
-mocap = YourAwesomeMocap()      # TODO: your mocap.
-robot = YourRobustRobotHand()   # TODO: your robot.
-
-while True:
-    qpos = model.forward(mocap.get()) # This is the retargeted qpos.
-                                      # (Note: unnormalized joint angle)
-    robot.command(qpos)               # execute!
-
-```
-We provide some examples in ``geort/mocap/mediapipe_evaluation.py`` and ``geort/mocap/replay_evaluation``. If you have manus glove, you can also refer to ``geort/mocap/manus_evaluation.py``. We recommend (insist) you use a glove-based mocap system instead of MediaPipe, as for vision-based mocap there is significant input distribution shift during deployment!
-
-The simplest way for testing is to use the replay evaluation as below. This will show the retargeted trajectory in the viewer.
-```
-python ./geort/mocap/replay_evaluation.py -hand allegro_right -ckpt_tag YOUR_CKPT -data YOUR_TRAINING_DATA
-```
-For instance, if we have ``human.npy`` in the ``data`` folder
-```
-python ./geort/mocap/replay_evaluation.py -hand allegro_right -ckpt_tag YOUR_CKPT -data human
-```
-## Contributing
-Feel free to contribute your robot model and mocap system to the GeoRT repository!
-
-## [Notes and Troubleshooting](#notes-and-troubleshooting)
-1. **Note:Joint Range Clipping.** One core assumption of GeoRT is that the motion range of robot fingertips resembles that of human hands. To maintain realistic fingertip poses, please clip your robot's joint movement ranges appropriately and avoid unnatural configurations.
-
-2. **Simulation Errors with New Hands?** Simulation errors (segmentation fault) may occur when importing new robotic hands (e.g. [this issue](https://github.com/facebookresearch/GeoRT/issues/7)), and this is usually caused by collision meshes. To avoid this, ensure that the collision meshes defined in your URDF are simple—such as boxes or basic convex shapes. Alternatively, you can remove all <collision> elements from the URDF to eliminate these issues entirely.
-
-3. **Hand Coordinate System (Frame) Convention** Please ensure that the hand frame orientation is consistent between your motion capture system and the hand URDF (but fortunately the origin does not require any alignment and you can just set it to palm center). In our provided mocap example, we support the **right** hand using the following convention:+Y axis: from the palm center to the thumb. +Z axis: from the palm center to the middle fingertip. +X axis: palm normal (pointing out of the palm).
-
-
-## Contact Us
-For any inquiries, please open an issue or contact the authors via email at ``zhaohengyin@cs.berkeley.edu``
-<!-- ## Bibliography -->
-
-## License
-CC-by-NC license
-
